@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lo Shu By Rajkumar</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background:#0f0f0f;
+      color:white;
+      padding:15px;
+      max-width:500px;
+      margin:auto;
+    }
+
+    .box {
+      background:#1a1a1a;
+      padding:15px;
+      margin-top:12px;
+      border-radius:14px;
+      border:1px solid #333;
+      box-shadow:0 0 10px rgba(0,255,204,0.1);
+    }
+
+    input, button {
+      width:100%;
+      padding:12px;
+      margin-top:5px;
+      border-radius:10px;
+      border:none;
+    }
+
+    .btn {
+      background:#00ffcc;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .wa {
+      background:#25D366;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    h2 {
+      color:#00ffcc;
+      text-align:center;
+    }
+
+    h3 {
+      color:#ffd700;
+    }
+
+    label {
+      display:block;
+      margin-top:10px;
+    }
+
+    table {
+      width:100%;
+      margin-top:10px;
+      border-collapse: collapse;
+      text-align:center;
+    }
+
+    td {
+      border:1px solid #444;
+      padding:12px;
+      font-size:18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🔢 Lo Shu<br><small>By Rajkumar</small></h2>
+
+<div class="box">
+  <h3>Enter DOB</h3>
+
+  <label>Date of Birth</label>
+  <input type="date" id="dob">
+
+  <button class="btn" onclick="generate()">Generate Grid</button>
+</div>
+
+<div class="box">
+  <h3>📊 Lo Shu Grid</h3>
+  <div id="grid"></div>
+</div>
+
+<div class="box">
+  <h3>🔍 Missing Numbers</h3>
+  <div id="analysis"></div>
+</div>
+
+<div class="box">
+  <h3>🧿 Remedies</h3>
+  <div id="remedies"></div>
+</div>
+
+<div class="box">
+  <h3>📞 Consultation</h3>
+  <button class="wa" onclick="whatsapp()">Consult on WhatsApp</button>
+</div>
+
+<script>
+
+let data = {};
+
+function loshu(dob){
+  let nums = dob.replaceAll("-","").split("");
+
+  let grid = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+
+  nums.forEach(n=>{
+    if(grid[n] !== undefined) grid[n]++;
+  });
+
+  return grid;
+}
+
+function drawGrid(g){
+  return `
+  <table>
+    <tr><td>${g[4]}</td><td>${g[9]}</td><td>${g[2]}</td></tr>
+    <tr><td>${g[3]}</td><td>${g[5]}</td><td>${g[7]}</td></tr>
+    <tr><td>${g[8]}</td><td>${g[1]}</td><td>${g[6]}</td></tr>
+  </table>`;
+}
+
+function getRemedy(missing){
+
+  let r = [];
+
+  if(missing.includes("1")) r.push("☀️ Sun: Surya ko jal chadhaye");
+  if(missing.includes("2")) r.push("🌙 Moon: Doodh daan kare");
+  if(missing.includes("3")) r.push("🪐 Jupiter: Guru ko peeli cheez de");
+  if(missing.includes("4")) r.push("☊ Rahu: Coconut daan kare");
+  if(missing.includes("5")) r.push("☿ Mercury: Hari sabzi daan kare");
+  if(missing.includes("6")) r.push("♀ Venus: Safed vastu daan kare");
+  if(missing.includes("7")) r.push("☋ Ketu: Dog ko roti khilaye");
+  if(missing.includes("8")) r.push("♄ Saturn: Tel daan kare");
+  if(missing.includes("9")) r.push("♂ Mars: Hanuman ji ki pooja kare");
+
+  return r.join("<br>") || "All numbers balanced 👍";
+}
+
+function generate(){
+
+  let dob = document.getElementById("dob").value;
+
+  if(!dob){
+    alert("Enter DOB");
+    return;
+  }
+
+  let grid = loshu(dob);
+  let missing = Object.keys(grid).filter(k => grid[k] == 0);
+
+  data = {dob, missing};
+
+  document.getElementById("grid").innerHTML = drawGrid(grid);
+
+  document.getElementById("analysis").innerHTML =
+    missing.length ? "Missing Numbers: " + missing.join(", ") : "No missing numbers";
+
+  document.getElementById("remedies").innerHTML =
+    getRemedy(missing);
+}
+
+function whatsapp(){
+
+  if(!data.dob){
+    alert("Pehle grid generate karo");
+    return;
+  }
+
+  let msg =
+`🔢 Lo Shu Consultation
+
+📅 DOB: ${data.dob}
+❌ Missing Numbers: ${data.missing.join(", ")}
+
+🧿 Need full numerology reading`;
+
+  let url = "https://wa.me/919966090908?text=" + encodeURIComponent(msg);
+
+  window.open(url, "_blank");
+}
+
+</script>
+
+</body>
+</html>
